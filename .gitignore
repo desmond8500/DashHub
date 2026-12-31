@@ -1,0 +1,9 @@
+node_modules/
+.env*
+.key
+data.json
+previous.json
+next.tmp
+*.log
+*.zip
+*.xpi
