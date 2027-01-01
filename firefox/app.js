@@ -1,5 +1,156 @@
+const TaskList={
+ props:['app'],emits:['save'],
+ data:()=>({draft:'',editing:null,title:''}),
+ computed:{
+  items(){return this.app.tasks||[]},
+  done(){return this.items.filter(t=>t.done).length}
+ },
+ methods:{
+  add(){
+   if(!this.draft.trim())return
+   this.app.tasks=[...this.items,{id:crypto.randomUUID(),text:this.draft.trim(),done:false}]
+   this.draft=''
+   this.$emit('save')
+  },
+  rename(task){
+   if(!this.title.trim())return
+   task.text=this.title.trim()
+   this.editing=null
+   this.$emit('save')
+  },
+  remove(task){
+   if(!confirm('Supprimer cette tâche ?'))return
+   this.app.tasks=this.items.filter(t=>t.id!==task.id)
+   this.$emit('save')
+  }
+ },
+ render:(()=>{const { resolveComponent: _resolveComponent, createVNode: _createVNode, toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode, createElementVNode: _createElementVNode, vModelText: _vModelText, withDirectives: _withDirectives, withModifiers: _withModifiers, renderList: _renderList, Fragment: _Fragment, vModelCheckbox: _vModelCheckbox, normalizeClass: _normalizeClass } = Vue
+
+return function render(_ctx, _cache) {
+  const _component_i_v = _resolveComponent("i-v")
+
+  return (_openBlock(), _createElementBlock("div", { class: "taskbox" }, [
+    _createElementVNode("button", {
+      class: "taskopen",
+      onClick: $event => (_ctx.$refs.panel.showModal())
+    }, [
+      _createVNode(_component_i_v, { n: "ListChecks" }),
+      _createTextVNode(" Tâches "),
+      (_ctx.items.length)
+        ? (_openBlock(), _createElementBlock("span", { key: 0 }, _toDisplayString(_ctx.done) + " / " + _toDisplayString(_ctx.items.length), 1 /* TEXT */))
+        : (_openBlock(), _createElementBlock("span", { key: 1 }, "+")),
+      (_ctx.items.length)
+        ? (_openBlock(), _createElementBlock("progress", {
+            key: 2,
+            value: _ctx.done,
+            max: _ctx.items.length,
+            "aria-label": "Progression"
+          }, null, 8 /* PROPS */, ["value", "max"]))
+        : _createCommentVNode("v-if", true)
+    ], 8 /* PROPS */, ["onClick"]),
+    _createElementVNode("dialog", {
+      ref: "panel",
+      "aria-label": "Liste des tâches"
+    }, [
+      _createElementVNode("div", { class: "row" }, [
+        _createElementVNode("div", null, [
+          _createElementVNode("h3", null, _toDisplayString(_ctx.app.name), 1 /* TEXT */),
+          _createElementVNode("small", null, _toDisplayString(_ctx.items.length-_ctx.done) + " à faire · " + _toDisplayString(_ctx.done) + " terminées", 1 /* TEXT */)
+        ]),
+        _createElementVNode("button", {
+          class: "plain",
+          "aria-label": "Fermer",
+          onClick: $event => (_ctx.$refs.panel.close())
+        }, [
+          _createVNode(_component_i_v, { n: "X" })
+        ], 8 /* PROPS */, ["onClick"])
+      ]),
+      _createElementVNode("form", {
+        class: "taskform",
+        onSubmit: _withModifiers(_ctx.add, ["prevent"])
+      }, [
+        _withDirectives(_createElementVNode("input", {
+          autofocus: "",
+          required: "",
+          maxlength: "250",
+          "onUpdate:modelValue": $event => ((_ctx.draft) = $event),
+          placeholder: "Nouvelle tâche",
+          "aria-label": "Nouvelle tâche"
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"]), [
+          [_vModelText, _ctx.draft]
+        ]),
+        _createElementVNode("button", {
+          class: "primary",
+          disabled: !_ctx.draft.trim()
+        }, "Ajouter", 8 /* PROPS */, ["disabled"])
+      ], 40 /* PROPS, NEED_HYDRATION */, ["onSubmit"]),
+      (!_ctx.items.length)
+        ? (_openBlock(), _createElementBlock("p", { key: 0 }, "Ajoute la première tâche de cette application."))
+        : _createCommentVNode("v-if", true),
+      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (task) => {
+        return (_openBlock(), _createElementBlock("div", {
+          class: "taskline",
+          key: task.id
+        }, [
+          (_ctx.editing===task.id)
+            ? (_openBlock(), _createElementBlock("form", {
+                key: 0,
+                class: "taskform",
+                onSubmit: _withModifiers($event => (_ctx.rename(task)), ["prevent"])
+              }, [
+                _withDirectives(_createElementVNode("input", {
+                  required: "",
+                  "aria-label": "Modifier la tâche",
+                  maxlength: "250",
+                  "onUpdate:modelValue": $event => ((_ctx.title) = $event)
+                }, null, 8 /* PROPS */, ["onUpdate:modelValue"]), [
+                  [_vModelText, _ctx.title]
+                ]),
+                _createElementVNode("button", {
+                  class: "primary",
+                  disabled: !_ctx.title.trim()
+                }, "OK", 8 /* PROPS */, ["disabled"]),
+                _createElementVNode("button", {
+                  type: "button",
+                  onClick: $event => (_ctx.editing=null)
+                }, "Annuler", 8 /* PROPS */, ["onClick"])
+              ], 40 /* PROPS, NEED_HYDRATION */, ["onSubmit"]))
+            : (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
+                _createElementVNode("label", {
+                  class: _normalizeClass({finished:task.done})
+                }, [
+                  _withDirectives(_createElementVNode("input", {
+                    type: "checkbox",
+                    "onUpdate:modelValue": $event => ((task.done) = $event),
+                    onChange: $event => (_ctx.$emit('save'))
+                  }, null, 40 /* PROPS, NEED_HYDRATION */, ["onUpdate:modelValue", "onChange"]), [
+                    [_vModelCheckbox, task.done]
+                  ]),
+                  _createTextVNode(_toDisplayString(task.text), 1 /* TEXT */)
+                ], 2 /* CLASS */),
+                _createElementVNode("button", {
+                  class: "plain",
+                  title: "Renommer la tâche",
+                  onClick: $event => {_ctx.editing=task.id;_ctx.title=task.text}
+                }, [
+                  _createVNode(_component_i_v, { n: "Pencil" })
+                ], 8 /* PROPS */, ["onClick"]),
+                _createElementVNode("button", {
+                  class: "plain",
+                  title: "Supprimer la tâche",
+                  onClick: $event => (_ctx.remove(task))
+                }, [
+                  _createVNode(_component_i_v, { n: "Trash2" })
+                ], 8 /* PROPS */, ["onClick"])
+              ], 64 /* STABLE_FRAGMENT */))
+        ]))
+      }), 128 /* KEYED_FRAGMENT */))
+    ], 512 /* NEED_PATCH */)
+  ]))
+}})()
+}
 function validate(rows){
- if(!Array.isArray(rows)||new Set(rows.map(a=>a.id)).size!==rows.length||!rows.every(a=>Number.isSafeInteger(a.id)&&typeof a.name==='string'&&typeof a.type==='string'&&/^#[0-9a-f]{6}$/i.test(a.color)&&Object.hasOwn(lucide.icons,a.icon)&&['site','repo','release'].every(k=>!a[k]||(typeof a[k]==='string'&&/^https?:\/\//i.test(a[k])))))throw Error('Catalogue invalide')
+ if(!Array.isArray(rows)||new Set(rows.map(a=>a.id)).size!==rows.length||!rows.every(a=>Number.isSafeInteger(a.id)&&(a.tasks===undefined||(Array.isArray(a.tasks)&&new Set(a.tasks.map(t=>t.id)).size===a.tasks.length&&a.tasks.every(t=>typeof t.id==='string'&&typeof t.text==='string'&&typeof t.done==='boolean')))&&typeof a.name==='string'&&typeof a.type==='string'&&/^#[0-9a-f]{6}$/i.test(a.color)&&Object.hasOwn(lucide.icons,a.icon)&&['site','repo','release'].every(k=>!a[k]||(typeof a[k]==='string'&&/^https?:\/\//i.test(a[k])))))throw Error('Catalogue invalide')
 }
 const render=(()=>{const { resolveComponent: _resolveComponent, createVNode: _createVNode, createTextVNode: _createTextVNode, createElementVNode: _createElementVNode, renderList: _renderList, Fragment: _Fragment, openBlock: _openBlock, createElementBlock: _createElementBlock, toDisplayString: _toDisplayString, normalizeClass: _normalizeClass, vModelText: _vModelText, withDirectives: _withDirectives, vModelSelect: _vModelSelect, normalizeStyle: _normalizeStyle, createCommentVNode: _createCommentVNode, withModifiers: _withModifiers } = Vue
 
@@ -125,6 +276,7 @@ return function render(_ctx, _cache) {
                 ], 8 /* PROPS */, ["onClick"])
               ]),
               _createElementVNode("p", null, _toDisplayString(a.desc), 1 /* TEXT */),
+              _createVNode(TaskList,{app:a,onSave:()=>_ctx.save()},8,["app"]),
               _createElementVNode("footer", null, [
                 (_openBlock(true), _createElementBlock(_Fragment, null, _renderList([a.repo,a.release||(a.repo?a.repo+'/releases':''),a.site], (url, j) => {
                   return (_openBlock(), _createElementBlock(_Fragment, null, [
@@ -335,7 +487,7 @@ let saved={}
 try{saved=JSON.parse(localStorage.hub2||'{}');if(saved.apps)apps=saved.apps}catch{}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 Vue.createApp({render,mounted(){this.sync();setInterval(()=>this.sync(),30000);window.addEventListener('online',()=>{this.sync();setTimeout(()=>this.sync(),10500)});window.addEventListener('focus',()=>this.sync());window.addEventListener('storage',e=>{if(e.key==='hub2'){this.stale=true;this.status='Onglet à recharger'}})},data:()=>({apps,stale:false,config:saved.config,url:saved.config?.url||(location.protocol.startsWith('http')?location.origin:''),token:saved.config?.token||'',busy:false,dirty:saved.dirty??!same(apps,seed),rev:saved.rev||null,last:saved.last,status:'Local',q:'',tab:0,list:0,sort:'',draft:null,tabs:[['Applications','LayoutGrid'],['Favoris','Star'],['Sites en ligne','Globe'],['Web','Monitor'],['Mobile','Smartphone'],['Outils','Wrench'],['Jeux','Gamepad2']]}),
-computed:{shown(){let rows=this.apps.filter(a=>this.match(a,this.tab)&&[a.name,a.repo,a.desc,a.type].join(' ').toLowerCase().includes(this.q.trim().toLowerCase()));return this.sort?rows.sort((a,b)=>a.name.localeCompare(b.name,'fr')*(this.sort.startsWith('A')?1:-1)):rows}},
+computed:{shown(){let rows=this.apps.filter(a=>this.match(a,this.tab)&&[a.name,a.repo,a.desc,a.type,...(a.tasks||[]).map(t=>t.text)].join(' ').toLowerCase().includes(this.q.trim().toLowerCase()));return this.sort?rows.sort((a,b)=>a.name.localeCompare(b.name,'fr')*(this.sort.startsWith('A')?1:-1)):rows}},
 methods:{
 async restore(e){
  const f=e.target.files[0];if(!f)return;e.target.value=''

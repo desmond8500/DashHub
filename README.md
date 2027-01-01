@@ -41,3 +41,9 @@ Le [guide du serveur](docs/synchronisation.md) explique le démarrage, la connex
 - `server/server.mjs` fournit l’API Node.js.
 
 Pour tester une modification, recharger la page ou l’extension, ajouter une fiche, la marquer comme favorite puis vérifier sa présence après rechargement. Pour créer une archive de test, compresser le contenu de `firefox/` avec `manifest.json` à la racine du ZIP.
+
+## Suivre les tâches par application · v0.4
+
+Cliquer sur **Tâches** dans une fiche pour ajouter, renommer, cocher ou supprimer une tâche. Décocher une tâche la remet à faire. La fiche affiche le nombre de tâches terminées sur le total. La recherche du catalogue inclut le texte des tâches.
+
+Les anciens catalogues démarrent avec des listes vides. Chaque modification est enregistrée avec la fiche et suit la même synchronisation facultative. Les exports JSON incluent les tâches. Supprimer une fiche retire aussi sa liste.
