@@ -29,8 +29,10 @@ Le catalogue est enregistré dans le stockage local du navigateur. La page web e
 Pour migrer depuis DashHub 0.2, ouvrir le bouton d’état en haut de l’ancienne page et exporter la copie JSON. Dans la nouvelle interface, cliquer sur **Local → Importer un catalogue JSON**. L’import remplace le catalogue entier. Sauvegarder d’abord la copie de destination et vérifier le résultat avant de connecter un serveur.
 
 ## Synchronisation facultative
+ 
+Pour le service par défaut, suivre le [guide Kinto](docs/kinto.md). Un compte Kinto est nécessaire pour synchroniser les applications et les tâches. Le mode local reste disponible sans compte.
 
-Le [guide du serveur](docs/synchronisation.md) explique le démarrage, la connexion de plusieurs appareils, les conflits et la restauration. Le serveur est indépendant de l’interface. Aucun compte GitHub ni serveur n’est requis pour le mode local.
+Pour le mode alternatif, le [guide du serveur Node.js](docs/synchronisation.md) explique le démarrage, la connexion de plusieurs appareils, les conflits et la restauration. Le serveur est indépendant de l’interface. Aucun compte GitHub ni serveur n’est requis pour le mode local.
 
 ## Organisation du code
 

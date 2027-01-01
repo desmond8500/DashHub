@@ -1,3 +1,19 @@
+const defaultKinto='https://dashhub.yonkou.info/v1/'
+const SyncFields={
+ props:['config'],
+ data(){return {mode:this.config?(this.config.mode||'node'):'kinto',url:this.config?.url||defaultKinto,user:this.config?.user||'',token:this.config?.token||''}},
+ render(){
+  const h=Vue.h,k=this.mode==='kinto'
+  const input=(field,label,type,placeholder)=>h('label',[label,h('input',{name:field,type,required:true,placeholder,value:this[field],onInput:e=>{this[field]=e.target.value;if(field!=='token')this.token=''}})])
+  return h('div',{style:'display:grid;gap:12px'},[
+    h('label',['Service',h('select',{name:'mode',value:this.mode,onChange:e=>{this.mode=e.target.value;this.token='';this.url=this.mode==='kinto'?defaultKinto:''}},[h('option',{value:'kinto'},'Kinto'),h('option',{value:'node'},'DashHub Node.js')])]),
+    input('url',k?'Adresse de l’API Kinto':'Adresse du serveur','url','https://…'),
+    k?input('user','Identifiant Kinto','text','Identifiant du compte'):null,
+    input('token',k?'Mot de passe Kinto':'Clé privée du serveur','password',''),
+    h('p',(k?'Collection privée dashhub dans le bucket default. ':'')+'Les identifiants sont mémorisés dans ce navigateur. Le serveur reçoit le catalogue complet.')
+  ])
+ }
+}
 const TaskList={
  props:['app'],emits:['save'],
  data:()=>({draft:'',editing:null,title:''}),
@@ -245,7 +261,7 @@ return function render(_ctx, _cache) {
         }, [
           (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.shown, (a) => {
             return (_openBlock(), _createElementBlock("article", {
-              key: a.id
+              key: a.id+"-"+_ctx.generation
             }, [
               _createElementVNode("div", { class: "row" }, [
                 _createElementVNode("span", {
@@ -322,38 +338,7 @@ return function render(_ctx, _cache) {
           _createElementVNode("br"),
           _createTextVNode("Dernier échange réussi " + _toDisplayString(_ctx.last||'—'), 1 /* TEXT */)
         ]),
-        _createElementVNode("label", null, [
-          _createTextVNode("Adresse du serveur personnel"),
-          _withDirectives(_createElementVNode("input", {
-            type: "url",
-            required: "",
-            "onUpdate:modelValue": $event => ((_ctx.url) = $event),
-            placeholder: "https://hub.exemple.com"
-          }, null, 8 /* PROPS */, ["onUpdate:modelValue"]), [
-            [
-              _vModelText,
-              _ctx.url,
-              void 0,
-              { trim: true }
-            ]
-          ])
-        ]),
-        _createElementVNode("label", null, [
-          _createTextVNode("Clé privée du serveur"),
-          _withDirectives(_createElementVNode("input", {
-            type: "password",
-            required: "",
-            "onUpdate:modelValue": $event => ((_ctx.token) = $event)
-          }, null, 8 /* PROPS */, ["onUpdate:modelValue"]), [
-            [
-              _vModelText,
-              _ctx.token,
-              void 0,
-              { trim: true }
-            ]
-          ])
-        ]),
-        _createElementVNode("p", null, "Utilise ton propre serveur. La clé reste dans ce navigateur. La connexion partage tout le catalogue entre tes appareils."),
+        _createVNode(SyncFields,{config:_ctx.config,key:_ctx.config?"saved":"new"},8,["config"]),
         _createElementVNode("button", {
           class: "primary",
           disabled: _ctx.busy
@@ -482,11 +467,11 @@ const seed=[
 ['Dash4Mobile','Mobile','Smartphone','#109781','Application mobile NativePHP.'],
 ['Dash3MobileIonic','Mobile','Smartphone','#4263cd','Accès mobile aux clients et projets de Dash3.']
 ].map(([name,type,icon,color,desc,r,site],id)=>({id:id+(id>=6?2:1),name,type,icon,color,desc,repo:r?'https://github.com/desmond8500/'+r:'',site,private:false}))
-let apps=seed;try{apps=JSON.parse(localStorage.dashhub1)||seed}catch{}
+let apps=structuredClone(seed);try{apps=JSON.parse(localStorage.dashhub1)||apps}catch{}
 let saved={}
 try{saved=JSON.parse(localStorage.hub2||'{}');if(saved.apps)apps=saved.apps}catch{}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
-Vue.createApp({render,mounted(){this.sync();setInterval(()=>this.sync(),30000);window.addEventListener('online',()=>{this.sync();setTimeout(()=>this.sync(),10500)});window.addEventListener('focus',()=>this.sync());window.addEventListener('storage',e=>{if(e.key==='hub2'){this.stale=true;this.status='Onglet à recharger'}})},data:()=>({apps,stale:false,config:saved.config,url:saved.config?.url||(location.protocol.startsWith('http')?location.origin:''),token:saved.config?.token||'',busy:false,dirty:saved.dirty??!same(apps,seed),rev:saved.rev||null,last:saved.last,status:'Local',q:'',tab:0,list:0,sort:'',draft:null,tabs:[['Applications','LayoutGrid'],['Favoris','Star'],['Sites en ligne','Globe'],['Web','Monitor'],['Mobile','Smartphone'],['Outils','Wrench'],['Jeux','Gamepad2']]}),
+Vue.createApp({render,mounted(){this.sync();setInterval(()=>this.sync(),30000);window.addEventListener('online',()=>{this.sync();setTimeout(()=>this.sync(),10500)});window.addEventListener('focus',()=>this.sync());window.addEventListener('storage',e=>{if(e.key==='hub2'){this.stale=true;this.status='Onglet à recharger'}})},data:()=>({apps,generation:0,stale:false,config:saved.config,mode:saved.config?(saved.config.mode||'node'):'kinto',user:saved.config?.user||'',base:saved.base||null,url:saved.config?.url||'',token:saved.config?.token||'',busy:false,dirty:saved.dirty??!same(apps,seed),rev:saved.rev||null,last:saved.last,status:'Local',q:'',tab:0,list:0,sort:'',draft:null,tabs:[['Applications','LayoutGrid'],['Favoris','Star'],['Sites en ligne','Globe'],['Web','Monitor'],['Mobile','Smartphone'],['Outils','Wrench'],['Jeux','Gamepad2']]}),
 computed:{shown(){let rows=this.apps.filter(a=>this.match(a,this.tab)&&[a.name,a.repo,a.desc,a.type,...(a.tasks||[]).map(t=>t.text)].join(' ').toLowerCase().includes(this.q.trim().toLowerCase()));return this.sort?rows.sort((a,b)=>a.name.localeCompare(b.name,'fr')*(this.sort.startsWith('A')?1:-1)):rows}},
 methods:{
 async restore(e){
@@ -494,25 +479,39 @@ async restore(e){
  try{
  const rows=JSON.parse(await f.text());validate(rows)
  if(confirm('Remplacer le catalogue par '+rows.length+' fiches ? La synchronisation transmettra cette modification au serveur connecté.')){
- this.apps=rows;this.tab=0;this.q='';this.save();this.$refs.cloud.close()
+ this.generation++;this.apps=rows;this.tab=0;this.q='';this.save();this.$refs.cloud.close()
  }
  }catch{alert('Fichier invalide. Utilise un export JSON DashHub.')}
 },match(a,j){return !j|| (j===1?a.star:j===2?a.site:a.type===this.tabs[j][0])},persist(){
-try{if(this.stale)throw Error();const {apps,config,dirty,rev,last}=this;localStorage.hub2=JSON.stringify({apps,config,dirty,rev,last});return true}catch{this.status='Non enregistré · exporter';return false}},
+try{if(this.stale)throw Error();const {apps,config,dirty,rev,last,base}=this;localStorage.hub2=JSON.stringify({apps,config,dirty,rev,last,base});return true}catch{this.status='Non enregistré · exporter';return false}},
 save(){this.dirty=true;if(this.persist())this.sync()},
 backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(this.apps,null,2)],{type:'application/json'}));a.download='DashHub.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},
-disconnect(){this.config=null;this.token='';this.rev=null;this.last=null;this.dirty=true;this.status='Local';this.persist()},
-connect(){let u=new URL(this.url);if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1'].includes(u.hostname)))return alert('Adresse HTTPS requise')
-if(this.config?.url!==u.origin){this.rev=null;this.last=null;this.dirty=this.dirty||!same(this.apps,seed)}
-this.config={url:u.origin,token:this.token};if(this.persist())this.sync(true)},
+disconnect(){this.base=null;this.config=null;this.token='';this.rev=null;this.last=null;this.dirty=true;this.status='Local';this.persist()},
+connect(event){
+const {mode,url:address,user:login,token}=Object.fromEntries(new FormData(event.target))
+let u=new URL(address);if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1'].includes(u.hostname)))return alert('Adresse HTTPS requise')
+if(u.username||u.password||u.search||u.hash)return alert('Adresse sans identifiants, paramètres ni fragment requise.')
+const k=mode==='kinto',user=k?login.trim():''
+if(k&&(!user||user.includes(':')))return alert('Identifiant Kinto invalide.')
+const url=k?u.origin+(u.pathname.replace(/\/+$/,'')||'/v1'):u.origin
+if(this.config?.url!==url||(this.config?.user||'')!==user||(this.config?.mode||'node')!==mode){
+ this.base=null;this.rev=null;this.last=null;this.dirty=this.dirty||!same(this.apps,seed)
+}
+this.config={mode,url,user,token};if(this.persist())this.sync(true)},
 async sync(manual=false){
-if(!this.config||this.busy||this.stale||(!manual&&this.status==='Conflit'))return
+if(!this.config||this.busy||this.stale||document.querySelector(".taskbox dialog[open]")&&!this.dirty||(!manual&&this.status==='Conflit'))return
 this.busy=true;this.status='Synchronisation…'
-const call=async(body)=>{let r=await fetch(this.config.url+'/sync',{method:body?'POST':'GET',body,redirect:'error',headers:{Authorization:'Bearer '+this.config.token},signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error(String(r.status));return r.json()}
+const k=this.config.mode==="kinto"
+const call=async(body)=>{if(k)return kintoRequest(this.config,body);let r=await fetch(this.config.url+'/sync',{method:body?'POST':'GET',body,redirect:'error',headers:{Authorization:'Bearer '+this.config.token},signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error(String(r.status));return r.json()}
 try{
 let remote=await call()
 if(this.stale)return
 if(remote.apps!==null)validate(remote.apps)
+if(k&&this.dirty&&this.base&&remote.apps&&remote.rev!==this.rev){
+ const merged=mergeCatalog(this.base,this.apps,remote.apps)
+ if(merged){this.generation++;this.apps=merged;this.rev=remote.rev;this.base=structuredClone(remote.apps);this.persist()}
+}
+if(remote.apps===null&&k&&this.rev!==null)throw Error('missing')
 if(remote.apps===null)this.dirty=true
 else if(same(remote.apps,this.apps))this.dirty=false
 else if(remote.rev!==this.rev){
@@ -523,15 +522,15 @@ if(confirm('Les deux copies diffèrent. Télécharger une sauvegarde locale et c
 else if(confirm('Remplacer la version en ligne par cette copie locale ? Annuler conserve les deux copies séparées.'))remote.keep=true
 else return
 }
-if(!remote.keep){this.apps=remote.apps;this.dirty=false}
+if(!remote.keep){this.generation++;this.apps=remote.apps;this.dirty=false}
 }
 if(this.dirty){
 const snapshot=JSON.stringify(this.apps)
 remote=await call(JSON.stringify({apps:this.apps,rev:remote.rev}))
 this.dirty=snapshot!==JSON.stringify(this.apps)
 }
-this.rev=remote.rev;this.last=new Date().toLocaleString('fr-FR');this.status=this.dirty?'En attente':'Synchronisé';this.persist()
-}catch(e){this.status=({'401':'Clé refusée','409':'Conflit','413':'Catalogue trop grand'})[e.message]||'Serveur inaccessible'}
+if(k)this.base=JSON.parse(JSON.stringify(remote.apps));this.rev=remote.rev;this.last=new Date().toLocaleString('fr-FR');this.status=this.dirty?'En attente':'Synchronisé';this.persist()
+}catch(e){this.status=({'401':'Identifiants refusés','403':'Accès refusé','404':'Collection introuvable','412':'Conflit','missing':'Catalogue distant supprimé','invalid':'Réponse Kinto invalide','409':'Conflit','413':'Catalogue trop grand'})[e.message]||'Serveur inaccessible'}
 finally{this.busy=false}
 },edit(a){this.draft=a?{...a}:{type:this.tab>=3?this.tabs[this.tab][0]:'Web',icon:'AppWindow',color:'#5853ca'};this.$refs.modal.showModal()},submit(){let a=this.draft;a.repo=(a.repo||'').replace(/\/+$/,'').replace(/\.git$/,'');if(a.id)Object.assign(this.apps.find(x=>x.id===a.id),a);else{this.apps.unshift({...a,id:Date.now()});this.tab=0;this.q=''}this.save();this.$refs.modal.close()},remove(){if(confirm('Retirer cette fiche de DashHub ?')){this.apps=this.apps.filter(a=>a.id!==this.draft.id);this.save();this.$refs.modal.close()}}}
 }).component('i-v',{props:['n'],render(){return Vue.h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round'},(lucide.icons[this.n]||lucide.icons.Box)[2].map(([tag,attrs])=>Vue.h(tag,attrs)))}}).mount('#app')
